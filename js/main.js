@@ -47,166 +47,160 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Segmented tablist for Suplai Ritel & Meterai
-  const supplyTabs = Array.from(document.querySelectorAll('[data-supply-tab]'));
-  const supplyPanels = Array.from(document.querySelectorAll('[data-supply-panel]'));
+  // 3. Product category + life-stage filter in #produk
+  const productFilterTabs = Array.from(document.querySelectorAll('[data-product-filter]'));
+  const stageFilterSelect = document.getElementById('stage-filter');
+  const productCards = Array.from(document.querySelectorAll('.product-card'));
+  const productEmpty = document.getElementById('product-empty');
+  const resetProductFiltersBtn = document.getElementById('reset-product-filters');
 
-  const activateSupplyTab = (targetKey) => {
-    supplyTabs.forEach((tab) => {
-      const isSelected = tab.getAttribute('data-supply-tab') === targetKey;
+  let activeCategory = 'semua';
+
+  const renderProductGrid = () => {
+    const selectedStage = stageFilterSelect ? stageFilterSelect.value : 'semua';
+    let visibleCount = 0;
+
+    productCards.forEach((card) => {
+      const cat = card.getAttribute('data-category');
+      const stage = card.getAttribute('data-stage');
+      const matchesCat = activeCategory === 'semua' || cat === activeCategory;
+      const matchesStage = selectedStage === 'semua' || stage === selectedStage;
+      const show = matchesCat && matchesStage;
+
+      card.hidden = !show;
+      if (show) visibleCount += 1;
+    });
+
+    if (productEmpty) {
+      productEmpty.hidden = visibleCount > 0;
+    }
+  };
+
+  const setActiveCategory = (categoryKey) => {
+    activeCategory = categoryKey;
+    productFilterTabs.forEach((tab) => {
+      const isSelected = tab.getAttribute('data-product-filter') === categoryKey;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+    renderProductGrid();
+  };
+
+  if (productFilterTabs.length > 0) {
+    productFilterTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        setActiveCategory(tab.getAttribute('data-product-filter'));
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = null;
+        if (event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % productFilterTabs.length;
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + productFilterTabs.length) % productFilterTabs.length;
+        }
+        if (nextIndex !== null) {
+          event.preventDefault();
+          const nextTab = productFilterTabs[nextIndex];
+          setActiveCategory(nextTab.getAttribute('data-product-filter'));
+          nextTab.focus();
+        }
+      });
+    });
+  }
+
+  if (stageFilterSelect) {
+    stageFilterSelect.addEventListener('change', renderProductGrid);
+  }
+
+  if (resetProductFiltersBtn) {
+    resetProductFiltersBtn.addEventListener('click', () => {
+      if (stageFilterSelect) stageFilterSelect.value = 'semua';
+      setActiveCategory('semua');
+    });
+  }
+
+  // 4. Life-stage nutrition segmented tablist in #nutrisi
+  const stageTabs = Array.from(document.querySelectorAll('[data-stage-tab]'));
+  const stagePanels = Array.from(document.querySelectorAll('[data-stage-panel]'));
+
+  const activateStageTab = (targetKey) => {
+    stageTabs.forEach((tab) => {
+      const isSelected = tab.getAttribute('data-stage-tab') === targetKey;
       tab.setAttribute('aria-selected', String(isSelected));
       tab.setAttribute('tabindex', isSelected ? '0' : '-1');
     });
 
-    supplyPanels.forEach((panel) => {
-      const isMatch = panel.getAttribute('data-supply-panel') === targetKey;
+    stagePanels.forEach((panel) => {
+      const isMatch = panel.getAttribute('data-stage-panel') === targetKey;
       panel.hidden = !isMatch;
     });
   };
 
-  if (supplyTabs.length > 0) {
-    supplyTabs.forEach((tab, index) => {
+  if (stageTabs.length > 0) {
+    stageTabs.forEach((tab, index) => {
       tab.addEventListener('click', () => {
-        activateSupplyTab(tab.getAttribute('data-supply-tab'));
+        activateStageTab(tab.getAttribute('data-stage-tab'));
       });
 
       tab.addEventListener('keydown', (event) => {
         let nextIndex = null;
         if (event.key === 'ArrowRight') {
-          nextIndex = (index + 1) % supplyTabs.length;
+          nextIndex = (index + 1) % stageTabs.length;
         } else if (event.key === 'ArrowLeft') {
-          nextIndex = (index - 1 + supplyTabs.length) % supplyTabs.length;
+          nextIndex = (index - 1 + stageTabs.length) % stageTabs.length;
         }
         if (nextIndex !== null) {
           event.preventDefault();
-          const nextTab = supplyTabs[nextIndex];
-          activateSupplyTab(nextTab.getAttribute('data-supply-tab'));
+          const nextTab = stageTabs[nextIndex];
+          activateStageTab(nextTab.getAttribute('data-stage-tab'));
           nextTab.focus();
         }
       });
     });
   }
 
-  // 4. Service category segmented filter
-  const serviceFilterTabs = Array.from(document.querySelectorAll('[data-service-filter]'));
-  const serviceItems = Array.from(document.querySelectorAll('[data-service-category]'));
+  // 5. Daily Feeding Guide Calculator
+  const calcWeight = document.getElementById('calc-weight');
+  const calcLifestyle = document.getElementById('calc-lifestyle');
+  const calcDryEl = document.getElementById('calc-dry');
+  const calcWetEl = document.getElementById('calc-wet');
+  const calcTreatEl = document.getElementById('calc-treat');
 
-  const applyServiceFilter = (category) => {
-    serviceFilterTabs.forEach((tab) => {
-      const isSelected = tab.getAttribute('data-service-filter') === category;
-      tab.setAttribute('aria-selected', String(isSelected));
-      tab.setAttribute('tabindex', isSelected ? '0' : '-1');
-    });
-
-    serviceItems.forEach((item) => {
-      const itemCategory = item.getAttribute('data-service-category');
-      const shouldShow = category === 'semua' || itemCategory === category;
-      item.hidden = !shouldShow;
-    });
-  };
-
-  if (serviceFilterTabs.length > 0) {
-    serviceFilterTabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        applyServiceFilter(tab.getAttribute('data-service-filter'));
-      });
-
-      tab.addEventListener('keydown', (event) => {
-        let nextIndex = null;
-        if (event.key === 'ArrowRight') {
-          nextIndex = (index + 1) % serviceFilterTabs.length;
-        } else if (event.key === 'ArrowLeft') {
-          nextIndex = (index - 1 + serviceFilterTabs.length) % serviceFilterTabs.length;
-        }
-        if (nextIndex !== null) {
-          event.preventDefault();
-          const nextTab = serviceFilterTabs[nextIndex];
-          applyServiceFilter(nextTab.getAttribute('data-service-filter'));
-          nextTab.focus();
-        }
-      });
-    });
-  }
-
-  // 5. Interactive B2B Service Planner
-  const plannerNeed = document.getElementById('planner-need');
-  const plannerScope = document.getElementById('planner-scope');
-  const plannerModeEl = document.getElementById('planner-mode');
-  const plannerDocsEl = document.getElementById('planner-docs');
-  const plannerActionLink = document.getElementById('planner-action');
-
-  const plannerMatrix = {
-    petfood: {
-      domestik: {
-        mode: 'Kargo darat (CDD, Fuso, Tronton), pergudangan konsolidasi, dan pengantaran terjadwal ke Distribution Center ritel modern.',
-        docs: 'Dokumen penawaran B2B, data SKU dan barcode karton induk, serta jadwal Purchase Order menuju pusat distribusi seperti PT Sumber Alfaria Trijaya Tbk.',
-        topic: 'Suplai makanan kucing dan ritel modern'
-      },
-      internasional: {
-        mode: 'Kargo laut kontainer atau kargo udara internasional dilanjutkan pergudangan domestik sebelum distribusi ritel.',
-        docs: 'Dokumen kepabeanan melalui fasilitas Angka Pengenal Importir (API), manifest barang, dan jadwal serah terima gudang.',
-        topic: 'Suplai makanan kucing dan ritel modern'
-      }
+  const feedingMatrix = {
+    ringan: {
+      indoor: { dry: '35 g', wet: '1 pouch', treat: '1 stik' },
+      aktif: { dry: '45 g', wet: '1 pouch', treat: '1 stik' }
     },
-    meterai: {
-      domestik: {
-        mode: 'Pengadaan resmi benda pos meterai dan pengiriman terverifikasi ke kantor pusat ritel, notaris, pengacara, dan instansi.',
-        docs: 'Surat pemesanan korporat, berita acara serah terima resmi, dan layanan kurir dokumen berkeamanan tinggi.',
-        topic: 'Pengadaan dan pengiriman meterai resmi'
-      },
-      internasional: {
-        mode: 'Pengiriman dokumen legal dan korespondensi korporat prioritas melalui jalur kargo udara internasional.',
-        docs: 'Airway bill (AWB), daftar isi dokumen resmi, dan konfirmasi penerima tujuan luar negeri.',
-        topic: 'Pengadaan dan pengiriman meterai resmi'
-      }
+    sedang: {
+      indoor: { dry: '50 g', wet: '1 pouch', treat: '1 sampai 2 stik' },
+      aktif: { dry: '65 g', wet: '1,5 pouch', treat: '2 stik' }
     },
-    kargo: {
-      domestik: {
-        mode: 'Kombinasi kargo udara domestik, kapal PELNI atau kontainer laut, serta sewa truk CDD, Fuso, dan Tronton.',
-        docs: 'Packing list, detail berat dan dimensi muatan, serta alamat muat dan bongkar door-to-door.',
-        topic: 'Kargo udara, laut, dan darat'
-      },
-      internasional: {
-        mode: 'Kargo udara internasional (Airline Cargo) dan kargo laut kontainer atau curah (Sea Cargo).',
-        docs: 'Invoice komersial, packing list, serta kelengkapan administrasi ekspor atau impor kepabeanan.',
-        topic: 'Kargo udara, laut, dan darat'
-      }
-    },
-    gudang: {
-      domestik: {
-        mode: 'Penyimpanan pergudangan aman berkapasitas besar yang terintegrasi dengan armada van dan pengantaran door-to-door.',
-        docs: 'Daftar inventaris barang, rencana frekuensi keluar masuk stok, dan area distribusi tujuan.',
-        topic: 'Pergudangan dan distribusi korporat'
-      },
-      internasional: {
-        mode: 'Konsolidasi muatan di fasilitas pergudangan sebelum diberangkatkan melalui kargo laut atau udara internasional.',
-        docs: 'Rincian volume palet atau karton, estimasi masa simpan, dan tujuan pengiriman lintas negara.',
-        topic: 'Pergudangan dan distribusi korporat'
-      }
+    besar: {
+      indoor: { dry: '70 g', wet: '1,5 pouch', treat: '2 stik' },
+      aktif: { dry: '85 g', wet: '2 pouch', treat: '2 stik' }
     }
   };
 
-  const updatePlanner = () => {
-    if (!plannerNeed || !plannerScope || !plannerModeEl || !plannerDocsEl) return;
-    const needKey = plannerNeed.value;
-    const scopeKey = plannerScope.value;
-    const entry = plannerMatrix[needKey] && plannerMatrix[needKey][scopeKey];
-    if (!entry) return;
+  const updateFeedingGuide = () => {
+    if (!calcWeight || !calcLifestyle || !calcDryEl || !calcWetEl || !calcTreatEl) return;
+    const w = calcWeight.value;
+    const l = calcLifestyle.value;
+    const data = feedingMatrix[w] && feedingMatrix[w][l];
+    if (!data) return;
 
-    plannerModeEl.textContent = entry.mode;
-    plannerDocsEl.textContent = entry.docs;
-    if (plannerActionLink) {
-      plannerActionLink.setAttribute('data-prefill-topic', entry.topic);
-    }
+    calcDryEl.textContent = data.dry;
+    calcWetEl.textContent = data.wet;
+    calcTreatEl.textContent = data.treat;
   };
 
-  if (plannerNeed && plannerScope) {
-    plannerNeed.addEventListener('change', updatePlanner);
-    plannerScope.addEventListener('change', updatePlanner);
-    updatePlanner();
+  if (calcWeight && calcLifestyle) {
+    calcWeight.addEventListener('change', updateFeedingGuide);
+    calcLifestyle.addEventListener('change', updateFeedingGuide);
+    updateFeedingGuide();
   }
 
-  // 6. Smooth topic prefill from CTAs into #kontak form
+  // 6. Smooth topic prefill into #kontak form
   const topicSelect = document.getElementById('topic');
   const nameInput = document.getElementById('full-name');
 
@@ -234,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 7. B2B Inquiry Form handling
+  // 7. Contact & Partnership Form validation
   const inquiryForm = document.getElementById('inquiry-form');
   const formFeedback = document.getElementById('form-feedback');
   const formError = document.getElementById('form-error');
@@ -252,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const message = document.getElementById('message').value.trim();
 
       if (!fullName || !company || !contact || !message) {
-        formError.textContent = 'Mohon lengkapi nama lengkap, nama perusahaan, kontak aktif, dan rincian kebutuhan Anda.';
+        formError.textContent = 'Mohon lengkapi nama lengkap, toko atau nama pribadi, kontak aktif, dan pesan Anda.';
         formError.hidden = false;
         formFeedback.hidden = true;
         return;
@@ -261,19 +255,19 @@ document.addEventListener('DOMContentLoaded', () => {
       formError.hidden = true;
 
       const summaryText = [
-        'Halo Tim Operasional PT Mitra Daun Sentosa,',
+        'Halo Tim Meow Slurp (PT Mitra Daun Sentosa),',
         `Nama: ${fullName}`,
-        `Perusahaan / Institusi: ${company}`,
+        `Toko / Perusahaan / Pribadi: ${company}`,
         `Kontak: ${contact}`,
-        `Topik Kebutuhan: ${topic}`,
-        `Rincian: ${message}`
+        `Kategori: ${topic}`,
+        `Pesan: ${message}`
       ].join('\n');
 
       if (waLink) {
         waLink.href = `https://wa.me/6281373972696?text=${encodeURIComponent(summaryText)}`;
       }
       if (mailLink) {
-        const subject = `Permintaan Kerja Sama (${topic}) dari ${company}`;
+        const subject = `Meow Slurp (${topic}) dari ${fullName}`;
         mailLink.href = `mailto:pt.mitra.daun.sentosa@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryText)}`;
       }
 
@@ -281,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 8. Progressive scroll reveal (keeps elements visible by default if reduced motion or unsupported)
+  // 8. Progressive scroll reveal
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const revealTargets = Array.from(document.querySelectorAll('.js-reveal'));
 

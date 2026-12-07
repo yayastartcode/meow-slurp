@@ -17,6 +17,7 @@
   --brand-leaf-deep: #2B621D;
   --brand-leaf-deep-hover: #214D16;
   --brand-crimson: #B02020;
+  --brand-crimson-hover: #961A1A;
 
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -53,7 +54,7 @@
   }
 }
 
-/* Strict typography scale below hero */
+/* Strict 3-size body discipline below hero */
 h1,
 h2,
 h3 {
@@ -107,13 +108,13 @@ h3 {
   background-color: transparent;
   border-bottom: 1px solid transparent;
   color: #FFFFFF;
-  transition-property: background-color, border-color, color, box-shadow;
+  transition-property: background-color, border-color, color;
   transition-duration: 200ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header .nav-link {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   transition-property: color;
   transition-duration: 160ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -136,12 +137,11 @@ h3 {
   background-color: #B2DA48;
 }
 
-.site-header .logo-default {
-  display: none;
-}
-
-.site-header .logo-inverse {
-  display: block;
+.site-header .brand-wordmark-crimson {
+  color: #F46B6B;
+  transition-property: color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header.is-scrolled {
@@ -170,12 +170,8 @@ h3 {
   background-color: var(--brand-leaf-deep-hover);
 }
 
-.site-header.is-scrolled .logo-default {
-  display: block;
-}
-
-.site-header.is-scrolled .logo-inverse {
-  display: none;
+.site-header.is-scrolled .brand-wordmark-crimson {
+  color: var(--brand-crimson);
 }
 
 /* Mobile menu panel */
@@ -189,8 +185,8 @@ h3 {
 /* Directional hero scrim for effortless contrast */
 .hero-scrim {
   background:
-    linear-gradient(180deg, rgba(17, 34, 23, 0.68) 0%, rgba(17, 34, 23, 0.18) 38%, rgba(17, 34, 23, 0.88) 100%),
-    linear-gradient(90deg, rgba(17, 34, 23, 0.84) 0%, rgba(17, 34, 23, 0.42) 55%, rgba(17, 34, 23, 0.14) 100%);
+    linear-gradient(180deg, rgba(17, 34, 23, 0.72) 0%, rgba(17, 34, 23, 0.22) 38%, rgba(17, 34, 23, 0.9) 100%),
+    linear-gradient(90deg, rgba(17, 34, 23, 0.86) 0%, rgba(17, 34, 23, 0.45) 55%, rgba(17, 34, 23, 0.16) 100%);
 }
 
 /* Connected segmented tablists */
@@ -271,7 +267,7 @@ h3 {
   box-shadow: 0 1px 2px rgba(18, 26, 20, 0.08);
 }
 
-/* Interactive buttons & links */
+/* Primary action buttons */
 .btn-primary-dark-bg {
   display: inline-flex;
   align-items: center;
@@ -344,7 +340,65 @@ h3 {
   box-shadow: 0 0 0 3px rgba(43, 98, 29, 0.14);
 }
 
-/* Progressive scroll reveal: visible by default when JS inactive or reduced motion */
+/* Native accordion styling for care guides */
+.care-details summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.care-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.care-details[open] .care-chevron {
+  transform: rotate(180deg);
+}
+
+.care-chevron {
+  transition-property: transform;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floating WhatsApp button (fixed bottom-right) */
+.floating-wa {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #1F6E2E;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  padding: 0.75rem 1.125rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(17, 34, 23, 0.24);
+  transition-property: background-color, transform, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floating-wa:hover {
+  background-color: #175724;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(17, 34, 23, 0.3);
+}
+
+@media (max-width: 639px) {
+  .floating-wa {
+    padding: 0.875rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+/* Progressive scroll reveal */
 .reveal-ready .js-reveal {
   opacity: 0;
   transform: translateY(14px);
@@ -363,7 +417,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--brand-leaf);
   outline-offset: 2px;
 }
@@ -385,7 +440,9 @@ textarea:focus-visible {
   .segmented-tab,
   .btn-primary-dark-bg,
   .btn-primary-light-bg,
-  .form-field {
+  .form-field,
+  .care-chevron,
+  .floating-wa {
     transition: none;
   }
 }
